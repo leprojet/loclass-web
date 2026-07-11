@@ -35,5 +35,16 @@ def test_editor_preview() -> None:
     )
 
     assert response.status_code == 200
+    assert "Dokument erkannt" in response.text
+    assert "Heading" in response.text
     assert "Einführung" in response.text
-    assert "Vorschau" in response.text
+
+
+def test_empty_editor_preview() -> None:
+    response = client.post(
+        "/editor/preview",
+        data={"source": ""},
+    )
+
+    assert response.status_code == 200
+    assert "Kein LDL-Quelltext eingegeben" in response.text

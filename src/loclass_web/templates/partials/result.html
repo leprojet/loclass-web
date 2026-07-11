@@ -1,6 +1,9 @@
 <article class="preview-result">
   <header class="preview-header">
-    <h2>Vorschau</h2>
+    <div>
+      <p class="eyebrow">LDL-Analyse</p>
+      <h2>Dokumentvorschau</h2>
+    </div>
 
     <dl class="preview-meta">
       <div>
@@ -12,12 +15,74 @@
         <dt>Zeichen</dt>
         <dd>{{ result.character_count }}</dd>
       </div>
+
+      <div>
+        <dt>Elemente</dt>
+        <dd>{{ result.elements | length }}</dd>
+      </div>
     </dl>
   </header>
 
-  {% if result.source %}
-  <pre><code>{{ result.source }}</code></pre>
+  {% if result.error %}
+    <section class="preview-error" role="alert">
+      <h3>LDL konnte nicht verarbeitet werden</h3>
+      <pre><code>{{ result.error }}</code></pre>
+    </section>
   {% else %}
-  <p class="muted">Es wurde noch kein LDL-Quelltext eingegeben.</p>
+    <section class="preview-success">
+      <h3>Dokument erkannt</h3>
+      <p>
+        Der LDL-Quelltext wurde von loclass erfolgreich geladen.
+      </p>
+    </section>
+
+    {% if result.metadata %}
+      <section class="document-section">
+        <h3>Metadaten</h3>
+
+        <dl class="document-details">
+          {% for name, value in result.metadata %}
+            <div>
+              <dt>{{ name }}</dt>
+              <dd>{{ value }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+      </section>
+    {% endif %}
+
+    <section class="document-section">
+      <h3>Dokumentstruktur</h3>
+
+      <ol class="document-elements">
+        {% for element in result.elements %}
+          <li>
+            <h4>{{ element.kind }}</h4>
+
+            {% if element.details %}
+              <dl class="document-details">
+                {% for name, value in element.details %}
+                  <div>
+                    <dt>{{ name }}</dt>
+                    <dd>{{ value }}</dd>
+                  </div>
+                {% endfor %}
+              </dl>
+            {% endif %}
+          </li>
+        {% else %}
+          <li class="muted">
+            Das Dokument enthält keine Inhaltselemente.
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
+  {% if result.source %}
+    <details class="source-details">
+      <summary>LDL-Quelltext anzeigen</summary>
+      <pre><code>{{ result.source }}</code></pre>
+    </details>
   {% endif %}
 </article>
