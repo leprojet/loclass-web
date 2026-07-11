@@ -1,10 +1,11 @@
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, is_dataclass
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from shutil import rmtree
+from tempfile import TemporaryDirectory, mkdtemp
 from typing import Any, cast
 
-from loclass.converter import load_document
+from loclass.converter import convert_file, load_document
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +24,32 @@ class PreviewResult:
     error: str | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class ExportFormat:
+    suffix: str
+    media_type: str
+
+
+@dataclass(frozen=True, slots=True)
+class ExportArtifact:
+    path: Path
+    filename: str
+    media_type: str
+    directory: Path
+
+
+EXPORT_FORMATS: dict[str, ExportFormat] = {
+    "latex": ExportFormat(
+        suffix=".tex",
+        media_type="application/x-tex",
+    ),
+    "odt": ExportFormat(
+        suffix=".odt",
+        media_type="application/vnd.oasis.opendocument.text",
+    ),
+}
+
+
 def build_preview(source: str) -> PreviewResult:
     normalized_source = source.strip()
 
@@ -37,9 +64,12 @@ def build_preview(source: str) -> PreviewResult:
         )
 
     try:
-        with TemporaryDirectory(prefix="loclass-web-") as directory:
+        with TemporaryDirectory(prefix="loclass-web-preview-") as directory:
             source_path = Path(directory) / "document.ldl"
-            source_path.write_text(normalized_source, encoding="utf-8")
+            source_path.write_text(
+                normalized_source + "\n",
+                encoding="utf-8",
+            )
 
             document = load_document(source_path)
 
@@ -70,6 +100,54 @@ def build_preview(source: str) -> PreviewResult:
         metadata=metadata,
         elements=elements,
     )
+
+
+def export_document(source: str, backend: str) -> ExportArtifact:
+    normalized_source = source.strip()
+
+    if not normalized_source:
+        raise ValueError("Kein LDL-Quelltext eingegeben.")
+
+    try:
+        export_format = EXPORT_FORMATS[backend]
+    except KeyError as error:
+        available = ", ".join(sorted(EXPORT_FORMATS))
+        raise ValueError(
+            f"Unbekanntes Exportformat {backend!r}. Verfügbar: {available}"
+        ) from error
+
+    directory = Path(mkdtemp(prefix="loclass-web-export-"))
+
+    try:
+        source_path = directory / "document.ldl"
+        source_path.write_text(
+            normalized_source + "\n",
+            encoding="utf-8",
+        )
+
+        output_path = directory / f"document{export_format.suffix}"
+
+        result_path = convert_file(
+            source_path,
+            backend=backend,
+            output_path=output_path,
+        )
+
+        if not result_path.is_file():
+            raise RuntimeError(
+                f"Das Backend {backend!r} hat keine Ausgabedatei erzeugt."
+            )
+
+        return ExportArtifact(
+            path=result_path,
+            filename=f"loclass-document{export_format.suffix}",
+            media_type=export_format.media_type,
+            directory=directory,
+        )
+
+    except Exception:
+        rmtree(directory, ignore_errors=True)
+        raise
 
 
 def _object_details(value: object) -> tuple[tuple[str, str], ...]:
@@ -107,14 +185,16 @@ def _display_value(value: object) -> str:
 
     if isinstance(value, Mapping):
         parts = [
-            f"{name}: {_display_value(item)}"
+            f"{name}: {display_value}"
             for name, item in value.items()
-            if _display_value(item)
+            if (display_value := _display_value(item))
         ]
         return ", ".join(parts)
 
     if isinstance(value, (list, tuple, set)):
-        parts = [_display_value(item) for item in value if _display_value(item)]
+        parts = [
+            display_value for item in value if (display_value := _display_value(item))
+        ]
         return ", ".join(parts)
 
     return str(value)

@@ -1,11 +1,18 @@
+from shutil import rmtree
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    PlainTextResponse,
+    Response,
+)
 from fastapi.templating import Jinja2Templates
+from starlette.background import BackgroundTask
 
 from loclass_web.config import TEMPLATES_DIR
-from loclass_web.services.loclass import build_preview
+from loclass_web.services.loclass import build_preview, export_document
 
 router = APIRouter()
 
@@ -51,4 +58,39 @@ async def editor_preview(
         context={
             "result": result,
         },
+    )
+
+
+@router.post(
+    "/editor/export/{backend}",
+    name="editor_export",
+)
+async def editor_export(
+    backend: str,
+    source: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        artifact = export_document(source, backend)
+
+    except ValueError as error:
+        return PlainTextResponse(
+            str(error),
+            status_code=400,
+        )
+
+    except Exception as error:  # noqa: BLE001
+        return PlainTextResponse(
+            f"Export fehlgeschlagen:\n{error}",
+            status_code=422,
+        )
+
+    return FileResponse(
+        path=artifact.path,
+        filename=artifact.filename,
+        media_type=artifact.media_type,
+        background=BackgroundTask(
+            rmtree,
+            artifact.directory,
+            ignore_errors=True,
+        ),
     )
