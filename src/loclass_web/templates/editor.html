@@ -1,12 +1,19 @@
-<form class="editor" method="post">
-  <label for="source">LDL-Quelltext</label>
+{% extends "base.html" %}
 
-  <textarea
-    id="source"
-    name="source"
-    rows="20"
-    spellcheck="false"
-    placeholder="---
+{% block content %}
+  <section>
+    <p class="eyebrow">LDL</p>
+    <h1>Dokumenteditor</h1>
+
+    <form class="editor" method="post">
+      <label for="source">LDL-Quelltext</label>
+
+      <textarea
+        id="source"
+        name="source"
+        rows="20"
+        spellcheck="false"
+        placeholder="---
 title: Mein Dokument
 author: Frank Sieger
 language: de-DE
@@ -17,40 +24,42 @@ chapter
   Einführung
 
 Dies ist der erste Absatz."
-  ></textarea>
+      ></textarea>
 
-  <div class="editor-actions">
-    <button
-      class="button"
-      type="button"
-      hx-post="{{ url_for('editor_preview') }}"
-      hx-include="closest form"
-      hx-target="#preview"
-      hx-swap="innerHTML"
-    >
-      Vorschau erzeugen
-    </button>
+      <div class="editor-actions">
+        <button
+          class="button"
+          type="button"
+          hx-post="{{ url_for('editor_preview') }}"
+          hx-include="closest form"
+          hx-target="#preview"
+          hx-swap="innerHTML"
+        >
+          Vorschau erzeugen
+        </button>
 
-    <button
-      class="button button-secondary"
-      type="submit"
-      formaction="{{ url_for('editor_export', backend='latex') }}"
-    >
-      LaTeX herunterladen
-    </button>
+        <button
+          class="button button-secondary"
+          type="submit"
+          formaction="{{ url_for('editor_export', backend='latex') }}"
+        >
+          LaTeX herunterladen
+        </button>
 
-    <button
-      class="button button-secondary"
-      type="submit"
-      formaction="{{ url_for('editor_export', backend='odt') }}"
-    >
-      ODT herunterladen
-    </button>
-  </div>
-</form>
+        <button
+          class="button button-secondary"
+          type="submit"
+          formaction="{{ url_for('editor_export', backend='odt') }}"
+        >
+          ODT herunterladen
+        </button>
+      </div>
+    </form>
 
-<section id="preview" class="preview" aria-live="polite">
-  <p class="muted">
-    Hier erscheint die Vorschau.
-  </p>
-</section>
+    <section id="preview" class="preview" aria-live="polite">
+      <p class="muted">
+        Hier erscheint die Vorschau.
+      </p>
+    </section>
+  </section>
+{% endblock %}
