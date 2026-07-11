@@ -1,0 +1,23 @@
+<article class="preview-result">
+  <header class="preview-header">
+    <h2>Vorschau</h2>
+
+    <dl class="preview-meta">
+      <div>
+        <dt>Zeilen</dt>
+        <dd>{{ result.line_count }}</dd>
+      </div>
+
+      <div>
+        <dt>Zeichen</dt>
+        <dd>{{ result.character_count }}</dd>
+      </div>
+    </dl>
+  </header>
+
+  {% if result.source %}
+  <pre><code>{{ result.source }}</code></pre>
+  {% else %}
+  <p class="muted">Es wurde noch kein LDL-Quelltext eingegeben.</p>
+  {% endif %}
+</article>

@@ -1,0 +1,33 @@
+{% extends "base.html" %} {% block content %}
+<section>
+  <p class="eyebrow">LDL</p>
+  <h1>Dokumenteditor</h1>
+
+  <form
+    class="editor"
+    hx-post="{{ url_for('editor_preview') }}"
+    hx-target="#preview"
+    hx-swap="innerHTML"
+  >
+    <label for="source">LDL-Quelltext</label>
+
+    <textarea
+      id="source"
+      name="source"
+      rows="20"
+      spellcheck="false"
+      placeholder="manifest
+  title: Mein Dokument
+
+chapter
+  Einführung"
+    ></textarea>
+
+    <button class="button" type="submit">Vorschau erzeugen</button>
+  </form>
+
+  <section id="preview" class="preview" aria-live="polite">
+    <p class="muted">Hier erscheint die Vorschau.</p>
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %} {% block content %}
+<section class="hero">
+  <p class="eyebrow">loclass ecosystem</p>
+
+  <h1>Dokumente schreiben.<br />Überall ausgeben.</h1>
+
+  <p class="hero-text">
+    loclass-web ist die Weboberfläche für LDL-Dokumente und die verschiedenen
+    loclass-Ausgabeformate.
+  </p>
+
+  <a class="button" href="{{ url_for('editor') }}"> LDL-Editor öffnen </a>
+</section>
+{% endblock %}
