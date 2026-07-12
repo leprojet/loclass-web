@@ -19,6 +19,7 @@ jobs:
           repository: frank/loclass
           ref: develop
           path: loclass-base
+          token: ${{ secrets.LOCLASS_READ_TOKEN }}
 
       - name: Provide expected sibling workspace layout
         run: |
