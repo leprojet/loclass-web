@@ -10,8 +10,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - name: Check out loclass-web
         uses: actions/checkout@v4
+
+      - name: Check out loclass core dependency
+        uses: actions/checkout@v4
+        with:
+          repository: frank/loclass
+          ref: develop
+          path: loclass-base
+
+      - name: Provide expected sibling workspace layout
+        run: |
+          set -eu
+
+          dependency_target="$GITHUB_WORKSPACE/../loclass-base"
+
+          test ! -e "$dependency_target"
+          ln -s "$GITHUB_WORKSPACE/loclass-base" "$dependency_target"
+
+          test -f "$dependency_target/pyproject.toml"
+
+          printf 'loclass-web:  %s\n' "$GITHUB_WORKSPACE"
+          printf 'loclass-base: %s\n' "$(readlink -f "$dependency_target")"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v6
